@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Vaga: Auxiliar Administrativo · Envio por e-mail · Empresa Exemplo</title>
+  <link rel="icon" href="img/logo.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2430; background: #f3f5f9; }
+    .demo { background: #fff7d6; color: #6b5300; font-size: 13px; text-align: center; padding: 6px 12px; }
+    header { background: #fff; border-bottom: 1px solid #e3e7f0; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    .top { display: flex; align-items: center; gap: 12px; padding: 16px 0; }
+    .logo { width: 40px; height: 40px; border-radius: 10px; background: #0f7a5c; color: #fff; font-weight: 800; display: grid; place-items: center; }
+    .top b { font-size: 18px; }
+    .top span { color: #6b7385; font-size: 14px; display: block; }
+    .job { background: #fff; border-radius: 14px; padding: 24px; margin: 24px 0 16px; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+    .job h1 { margin: 0 0 6px; font-size: 26px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .tags span { background: #e8f4ef; color: #0f7a5c; border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 600; }
+    .job ul { margin: 6px 0 0; padding-left: 20px; color: #4a5263; }
+    form { background: #fff; border-radius: 14px; padding: 24px; margin-bottom: 40px; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+    form h2 { margin: 0 0 4px; font-size: 20px; }
+    form h3 { margin: 26px 0 10px; font-size: 16px; color: #0f7a5c; border-top: 1px solid #eef0f5; padding-top: 18px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cfd5e2; border-radius: 8px; font: inherit; background: #fff; }
+    textarea { min-height: 90px; resize: vertical; }
+    .opts { display: flex; gap: 18px; font-weight: 400; }
+    .opts label { font-weight: 400; display: flex; align-items: center; gap: 6px; }
+    .opts input { width: auto; }
+    button { margin-top: 24px; width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #0f7a5c; color: #fff; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
+    .ok { display: none; background: #fff; border-radius: 14px; padding: 40px 24px; margin-bottom: 40px; text-align: center; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+    .ok h2 { color: #0f7a5c; margin: 0 0 8px; }
+    footer { text-align: center; font-size: 13px; color: #8a91a1; padding-bottom: 30px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="demo">Página de demonstração do VagaPronta. Empresa fictícia: o e-mail abaixo chega na caixa do VagaPronta.</div>
+  <header>
+    <div class="wrap top">
+      <div class="logo">E</div>
+      <div><b>Empresa Exemplo</b><span>Trabalhe Conosco</span></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="job">
+      <h1>Auxiliar Administrativo</h1>
+      <div class="tags"><span>Rio de Janeiro, RJ</span><span>CLT</span><span>Presencial</span><span>Segunda a sexta</span></div>
+      <strong>Atividades</strong>
+      <ul>
+        <li>Atendimento telefônico e recepção de clientes</li>
+        <li>Organização de documentos e arquivos</li>
+        <li>Lançamento de notas e controle de planilhas</li>
+      </ul>
+      <p style="margin-top:16px"><strong>Requisitos:</strong> ensino médio completo e conhecimento básico de Excel.</p>
+      <p><strong>Oferecemos:</strong> salário compatível, vale-transporte, vale-refeição e plano de saúde.</p>
+    </div>
+
+    <div class="job" style="border-left:5px solid #0f7a5c">
+      <h2 style="margin:0 0 8px;font-size:20px">Como se candidatar</h2>
+      <p style="margin:0">Interessados devem enviar o currículo para
+        <a href="mailto:contato.vagapronta+rh@gmail.com"><strong>contato.vagapronta+rh@gmail.com</strong></a>
+        com o assunto <strong>"Auxiliar Administrativo"</strong>.</p>
+    </div>
+  </main>
+
+  <footer>Empresa Exemplo é fictícia · página de teste do <a href="./">VagaPronta</a></footer>
+</body>
+</html>

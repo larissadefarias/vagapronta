@@ -25,6 +25,9 @@
       !["hidden", "submit", "button", "reset", "image", "password", "search", "checkbox"].includes((el.type || "").toLowerCase()) &&
       el.getClientRects().length > 0);
     if (document.querySelector("input[type=file]")) return true;
+    // Vaga sem formulário que pede o currículo por e-mail ("envie seu currículo para rh@...").
+    if (strong && /(curriculo|cv)/.test(text) && /(envi|mand|encaminh)/.test(text) &&
+        vpFindEmails(((document.body && document.body.innerText) || "").slice(0, 20000)).length) return true;
     return strong ? fields.length >= 1 : fields.length >= 2;
   }
 
