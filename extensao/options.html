@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>VagaPronta</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <div class="usagebox"><div id="ringBig"></div><div><div id="usageLine1" class="u1"></div><div id="usageLine2" class="u2"></div></div><button id="goPlans" class="goplans">⭐ Planos</button></div>
+    <h1>VagaPronta</h1>
+    <p>Seus dados ficam só neste navegador. A extensão preenche os formulários, e quem clica em “Enviar” é sempre você.</p>
+  </header>
+
+  <div class="backupnudge" id="backupNudge" style="display:none">
+    💾 <span id="backupNudgeText">Você ainda não fez um backup.</span> Se trocar de computador ou reinstalar a extensão, seus dados se perdem.
+    <button class="primary small-btn" id="nudgeExport">Fazer backup agora</button>
+    <button class="link" id="nudgeClose">Agora não</button>
+  </div>
+
+  <nav>
+    <button class="tab active" data-tab="perfil">Dados pessoais</button>
+    <button class="tab" data-tab="areas">Áreas e currículos</button>
+    <button class="tab" data-tab="perguntas">Perguntas frequentes</button>
+    <button class="tab" data-tab="certificados">Certificados</button>
+    <button class="tab" data-tab="emailtpl">E-mail</button>
+    <button class="tab" data-tab="respostas">Respostas salvas</button>
+    <button class="tab" data-tab="historico">Histórico</button>
+    <button class="tab" data-tab="planos">Planos</button>
+    <button class="tab" data-tab="backup">Backup e privacidade</button>
+  </nav>
+
+  <section id="perfil" class="panel active">
+    <p class="hint">Dados usados em todas as candidaturas. Salva sozinho.</p>
+    <div id="personalBox"></div>
+    <p class="hint small"><a href="onboarding.html">Refazer o passo a passo de boas-vindas</a></p>
+  </section>
+
+  <section id="areas" class="panel">
+    <p class="hint">Cada área tem o próprio currículo, cargo, pretensão salarial e respostas. No site da vaga, você escolhe com qual área vai se candidatar.</p>
+    <div class="areatabs" id="areaTabs"></div>
+    <div class="lockmsg" id="areaLock" style="display:none"></div>
+    <div id="areaBox"></div>
+    <p><button class="danger" id="delArea">Apagar esta área</button></p>
+  </section>
+
+  <section id="perguntas" class="panel">
+    <p class="hint">Perguntas que aparecem em muitas vagas. As que dependem da área (experiência, registro, curso) ficam na aba “Áreas e currículos”.</p>
+    <div id="commonBox"></div>
+  </section>
+
+  <section id="certificados" class="panel">
+    <div id="certBox"></div>
+  </section>
+
+  <section id="emailtpl" class="panel">
+    <p class="hint">Modelo do e-mail enviado aos recrutadores pelo Gmail. Use as marcações abaixo; elas são trocadas pelos seus dados.<br>
+      <code>{nome}</code> <code>{telefone}</code> <code>{email}</code> <code>{registro}</code> <code>{empresa}</code>
+      <code>{vaga}</code> (vira “vaga de [nome da vaga]” ou “vaga anunciada”)</p>
+    <p class="hint">Dica: em qualquer site (Instagram, Facebook, sites de empresas), selecione o e-mail do recrutador, clique com o botão direito e escolha <b>“Enviar meu currículo para este e-mail”</b>. O currículo enviado é o da área escolhida.</p>
+    <label class="stack" style="max-width:320px">Modelo da área<select id="tplArea"></select></label>
+    <p class="hint small">Cada área tem o seu modelo. O e-mail usa o modelo da área com que você está se candidatando.</p>
+    <label class="stack">Assunto<input id="tplSubject"></label>
+    <label class="stack">Mensagem<textarea id="tplBody" rows="10"></textarea></label>
+    <button id="saveTpl" class="primary">Salvar modelo</button>
+    <button id="resetTpl" class="secondary">Voltar ao padrão</button>
+    <span id="tplMsg" class="msg"></span>
+    <h3>Prévia</h3>
+    <pre id="tplPreview"></pre>
+  </section>
+
+  <section id="respostas" class="panel">
+    <p class="hint">Respostas que você deu nos sites e salvou com “Salvar minhas respostas”. Elas são reaproveitadas nas próximas vagas da mesma área. Responda sempre de acordo com o seu currículo.</p>
+    <label class="stack" style="max-width:320px">Área<select id="ansArea"></select></label>
+    <div id="answersList"></div>
+    <div class="add">
+      <input id="newQ" placeholder="Pergunta (ex.: Possui experiência em CTI?)">
+      <input id="newA" placeholder="Resposta (ex.: Não)">
+      <button id="addAnswer" class="primary">Adicionar</button>
+    </div>
+  </section>
+
+  <section id="historico" class="panel">
+    <div id="histStats" class="hstats"></div>
+    <div class="row">
+      <p class="hint">Candidaturas registradas automaticamente ou pelo botão “Registrar esta vaga”.</p>
+      <button id="exportCsv" class="secondary">Exportar planilha (CSV)</button>
+    </div>
+    <table>
+      <thead><tr><th>Data</th><th>Vaga</th><th>Empresa</th><th>Área</th><th>Site</th><th>Status</th><th></th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+    <p id="historyEmpty" class="hint">Nenhuma candidatura registrada ainda.</p>
+  </section>
+
+  <section id="planos" class="panel">
+    <p class="hint">Preencher não gasta nada, quantas vezes precisar. Cada candidatura conta 1 só quando é enviada: no botão final do site (“Enviar candidatura”, “Finalizar”…) ou no “Enviar” do Gmail. Perfil, respostas salvas, certificados e histórico são sempre grátis.</p>
+    <div id="planCards" class="plans"></div>
+    <span id="planMsg" class="saved"></span>
+    <div class="testmode">
+      Modo de teste (só para desenvolvimento, remover antes de publicar):
+      <button class="secondary" id="testPlus">Simular VagaPronta Plus</button>
+      <button class="secondary" id="testTurbo">Simular VagaPronta Turbo</button>
+      <button class="secondary" id="testFree">Voltar ao Grátis</button>
+      <button class="secondary" id="testReset">Zerar contador</button>
+    </div>
+  </section>
+
+  <section id="backup" class="panel">
+    <div class="bcard">
+      <h3>🌐 Sites de vagas</h3>
+      <p class="hint">A VagaPronta funciona sozinha em qualquer site de vagas: o botão aparece quando a página tem uma candidatura (Gupy, LinkedIn, Indeed, Jobbol, páginas de carreira de empresas…). Nos outros sites ela não aparece e não guarda nada. Se quiser desligá-la num site, clique com o <b>botão direito</b> na página e escolha <b>“Desativar / reativar a VagaPronta neste site”</b>.</p>
+      <p class="hint small"><b>Sites desativados:</b></p>
+      <div id="extraSites"></div>
+    </div>
+    <div class="bcard">
+      <h3>🧠 Aprendizado automático</h3>
+      <label class="check"><input type="checkbox" id="autoLearn"> Guardar as respostas que eu der nos sites de vagas para preencher as próximas</label>
+      <p class="hint small">Fica só no seu navegador. Não guarda senhas, textos longos nem respostas que dependem de cada empresa. Desligado, a VagaPronta continua preenchendo com o que você já salvou.</p>
+    </div>
+    <div class="bcard">
+      <h3>📤 Fazer backup</h3>
+      <p class="hint">Baixa um arquivo com seus dados, áreas, currículos, certificados, respostas e histórico. Guarde em local seguro (Google Drive, pen drive): ele tem seus dados pessoais.</p>
+      <p class="hint small" id="lastBackup"></p>
+      <button class="primary" id="exportBtn">Baixar meu backup</button>
+    </div>
+    <div class="bcard">
+      <h3>📥 Restaurar um backup</h3>
+      <p class="hint">Trocou de computador ou reinstalou a extensão? Escolha o arquivo de backup para trazer tudo de volta. Isso substitui os dados atuais.</p>
+      <input type="file" id="importFile" accept=".json,application/json">
+      <div id="importPreview"></div>
+    </div>
+    <div class="bcard danger-card">
+      <h3>🗑 Apagar meus dados</h3>
+      <p class="hint">Apaga perfil, áreas, currículos, certificados, respostas e histórico deste navegador. Faça um backup antes se quiser guardar. O contador de candidaturas do mês continua valendo.</p>
+      <button class="danger-btn" id="wipeBtn">Apagar todos os meus dados</button>
+    </div>
+    <p class="hint"><a href="privacy.html" target="_blank">Política de privacidade da VagaPronta</a></p>
+  </section>
+
+  <footer class="pp"><a href="privacy.html" target="_blank">Política de privacidade</a> · VagaPronta</footer>
+
+  <script src="common.js"></script>
+  <script src="data.js"></script>
+  <script src="forms.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

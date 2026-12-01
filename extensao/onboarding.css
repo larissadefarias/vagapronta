@@ -1,0 +1,38 @@
+body { max-width: 780px; }
+.ob { background: #fff; border-radius: 16px; padding: 26px 30px; box-shadow: 0 2px 12px rgba(0,0,0,.06); margin-top: 10px; }
+.obhead { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.logo { width: 44px; height: 44px; border-radius: 10px; }
+.steps { display: flex; gap: 6px; flex: 1; }
+.steps span { flex: 1; height: 6px; border-radius: 999px; background: #e3e7f0; transition: background .3s; }
+.steps span.done { background: #1d3b8f; }
+.step { display: none; }
+.step.on { display: block; }
+.step h1 { color: #1d3b8f; font-size: 24px; margin: 0 0 6px; }
+.step h2 { font-size: 16px; margin: 16px 0 4px; color: #1d3b8f; }
+.lead { font-size: 15px; color: #444; margin: 0 0 16px; }
+.opt { font-size: 15px; color: #999; font-weight: 500; }
+.how { padding-left: 20px; line-height: 1.8; }
+.nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid #eef0f5; }
+.nav .primary { min-width: 140px; }
+.pillpreview { display: inline-flex; align-items: center; gap: 8px; background: #1d3b8f; color: #fff; border-radius: 999px; padding: 5px 16px 5px 5px; font-weight: 700; margin: 4px 0 10px; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.ringprev { background: #fff; border-radius: 50%; display: flex; }
+.g { color: #30a46c; font-weight: 700; } .o { color: #d48806; font-weight: 700; }
+.sites { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.sites a { background: #eef1f8; color: #1d3b8f; padding: 8px 16px; border-radius: 999px; font-weight: 700; text-decoration: none; }
+.sites a:hover { background: #1d3b8f; color: #fff; }
+.promise { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 6px; }
+.promise div { background: #f5f7fc; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.promise span { font-size: 13px; color: #555; }
+.navright { display: flex; align-items: center; gap: 14px; }
+button.link { background: none; border: 0; color: #555; font: 600 14px system-ui; text-decoration: underline; cursor: pointer; padding: 8px 4px; }
+button.link:hover { color: #1d3b8f; }
+.completebox { background: #f5f7fc; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.completebox .bar { height: 8px; background: #e3e7f0; border-radius: 999px; margin: 6px 0; overflow: hidden; }
+.completebox .bar i { display: block; height: 100%; background: #1d3b8f; border-radius: 999px; }
+@media (max-width: 640px) { .promise { grid-template-columns: 1fr; } }
+.restore { margin-top: 14px; }
+.linklabel { color: #1d3b8f; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.promise a { color: #1d3b8f; }
+.consent { background: #f5f7fc; border-left: 4px solid #1d3b8f; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #444; margin-top: 14px; line-height: 1.5; }
+.consent b:first-child { display: block; color: #1d3b8f; margin-bottom: 2px; }
+.consent a { color: #1d3b8f; font-weight: 600; }

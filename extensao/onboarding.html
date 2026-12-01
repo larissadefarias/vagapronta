@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Bem-vindo(a) à VagaPronta</title>
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+  <div class="ob">
+    <div class="obhead">
+      <img src="icons/icon128.png" alt="" class="logo">
+      <div class="steps" id="steps"></div>
+    </div>
+
+    <section class="step" data-step="0">
+      <h1>Bem-vindo(a) à VagaPronta! 👋</h1>
+      <p class="lead">Chega de digitar os mesmos dados em cada site de vagas. Leva <b>1 minuto</b> para começar, e você pode pular qualquer parte.</p>
+      <div class="promise">
+        <div><b>⏱ Rápido</b><span>Só o básico agora.</span></div>
+        <div><b>🧠 Aprende sozinha</b><span>O que você responde nos sites fica guardado para as próximas vagas.</span></div>
+        <div><b>🔒 Privado</b><span>Seus dados ficam só no seu navegador. <a href="privacy.html" target="_blank">Política de privacidade</a></span></div>
+      </div>
+      <div class="consent">
+        <b>Como seus dados são usados</b>
+        A VagaPronta guarda <b>no seu navegador</b> os dados que você informar e as respostas que você der nos formulários dos sites de vagas em que ela funciona, para preencher as próximas vagas. Nada é enviado para nós nem vendido. Você pode desligar isso ou apagar tudo quando quiser.
+        <a href="privacy.html" target="_blank">Ler a política de privacidade</a>
+      </div>
+      <p class="hint small restore">Já usava a VagaPronta em outro computador?
+        <label class="linklabel">Restaurar meu backup<input type="file" id="obImport" accept=".json,application/json" hidden></label>
+        <span id="obImportMsg" class="err"></span></p>
+    </section>
+
+    <section class="step" data-step="1">
+      <h1>O básico sobre você</h1>
+      <p class="lead">Só 5 campos. O resto você pode deixar para depois.</p>
+      <div id="obPersonal"></div>
+    </section>
+
+    <section class="step" data-step="2">
+      <h1>Seu currículo</h1>
+      <p class="lead">Que tipo de vaga você procura? Anexe o currículo que deve ser enviado.</p>
+      <div id="obArea"></div>
+      <p class="hint small">Procura vagas em mais de uma área (ex.: Enfermagem e Estágio em TI)? Dá para ter um currículo para cada uma no VagaPronta Plus ou Turbo.</p>
+    </section>
+
+    <section class="step" data-step="3">
+      <h1>6 perguntas rápidas</h1>
+      <p class="lead">As que mais aparecem nas candidaturas. É só tocar na resposta.</p>
+      <div id="obQuick"></div>
+    </section>
+
+    <section class="step" data-step="4">
+      <h1>Certificados <span class="opt">(opcional)</span></h1>
+      <div id="obCerts"></div>
+    </section>
+
+    <section class="step" data-step="5">
+      <h1>Pronto, já pode usar! 🎉</h1>
+      <div class="completebox"><div id="obPct"></div><div id="obMissing" class="hint small"></div></div>
+      <p class="lead">Abra uma vaga em um destes sites. No canto inferior esquerdo vai aparecer o botão:</p>
+      <div class="pillpreview"><span class="ringprev" id="ringPrev"></span>VagaPronta</div>
+      <ol class="how">
+        <li>Clique no botão e depois em <b>“Preencher esta página”</b>.</li>
+        <li><span class="g">Verde</span> = já preenchido. <span class="o">Laranja</span> = você responde, e a resposta fica guardada para a próxima vaga.</li>
+        <li>Confira e clique em <b>Enviar</b> no próprio site. A VagaPronta nunca envia sozinha.</li>
+      </ol>
+      <div class="sites">
+        <a href="https://portal.gupy.io/" target="_blank" rel="noopener">Gupy</a>
+        <a href="https://www.vagas.com.br/" target="_blank" rel="noopener">Vagas.com</a>
+        <a href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.catho.com.br/" target="_blank" rel="noopener">Catho</a>
+        <a href="https://www.infojobs.com.br/" target="_blank" rel="noopener">InfoJobs</a>
+        <a href="https://br.indeed.com/" target="_blank" rel="noopener">Indeed</a>
+      </div>
+      <p class="hint small">Funciona também em outros sites de vagas (Jobbol, BNE, páginas de carreira…): o botão aparece sozinho quando a página tem uma candidatura.</p>
+    </section>
+
+    <div class="nav">
+      <button class="secondary" id="back">Voltar</button>
+      <div class="navright">
+        <button class="link" id="later">Preencher depois</button>
+        <button class="primary" id="next">Começar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="data.js"></script>
+  <script src="forms.js"></script>
+  <script src="onboarding.js"></script>
+</body>
+</html>
