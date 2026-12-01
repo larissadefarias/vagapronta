@@ -60,11 +60,7 @@ Os planos pagos são assinaturas mensais: cancele quando quiser, em 1 clique, e 
 
 ## Instalar
 
-- **Pela Chrome Web Store:** _em breve_.
-- **A partir deste código (para desenvolvedores):**
-  1. Baixe o repositório e abra `chrome://extensions` no Chrome.
-  2. Ative o **Modo do desenvolvedor**, no canto superior direito.
-  3. Clique em **Carregar sem compactação** e escolha a pasta `extensao`.
+A VagaPronta estará em breve na **Chrome Web Store**.
 
 ## Estrutura do código
 

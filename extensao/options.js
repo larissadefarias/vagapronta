@@ -266,40 +266,15 @@ async function renderUsage() {
 // Ao abrir as configurações, confere a assinatura no ExtensionPay.
 chrome.runtime.sendMessage({ type: "syncPlan" }).catch(() => {});
 
-// Compra. Enquanto o ExtensionPay não está ligado, simula a compra (modo de teste, nada é cobrado).
-// Ao ligar o pagamento: data-mode="sub" abre o plano de assinatura mensal e "pass" o plano de pagamento único.
-const VP_PAYMENTS_LIVE = true;
+// Compra: o pagamento é feito no ExtensionPay (Stripe).
+// Assinar abre o pagamento do plano; cancelar ou voltar a renovar abre a página de gerenciar assinatura.
 document.addEventListener("click", async (e) => {
   const buy = e.target.closest && e.target.closest("[data-buy]");
   const cancel = e.target.closest && e.target.closest("[data-cancel]");
   if (!buy && !cancel) return;
-  if (VP_PAYMENTS_LIVE) {
-    // Assinar abre o pagamento do plano; cancelar ou voltar a renovar abre a página de gerenciar assinatura.
-    const r = await chrome.runtime.sendMessage(cancel || (buy && buy.dataset.manage)
-      ? { type: "manageSubscription" } : { type: "openPayment", tier: buy.dataset.buy }).catch(() => null);
-    if (!r || !r.ok) flash($("#planMsg"), "Não foi possível abrir a página de pagamento. Confira sua internet e tente de novo.");
-    return;
-  }
-  const { plan } = await vpGet();
-  if (cancel) {
-    await vpSet({ plan: { ...plan, renew: false } });
-    flash($("#planMsg"), "Renovação cancelada (teste). O plano continua até o fim do período pago.");
-    return;
-  }
-  const tier = buy.dataset.buy, renew = buy.dataset.mode === "sub";
-  const keep = plan && plan.tier === tier && plan.until > Date.now();
-  await vpSet({ plan: keep ? { ...plan, renew } : { tier, start: Date.now(), until: Date.now() + 30 * DAY, renew } });
-  flash($("#planMsg"), `Modo de teste: ${VP_PLANS[tier].name} ${renew ? "com renovação automática" : "por 30 dias, sem renovação"} (nada foi cobrado).`);
-});
-
-// Modo de teste: simula um passe pago para testar as várias áreas. Remover antes de publicar.
-$("#testPlus").addEventListener("click", () => vpSet({ plan: { tier: "turbo", start: Date.now(), until: Date.now() + 30 * DAY } }));
-$("#testTurbo").addEventListener("click", () => vpSet({ plan: { tier: "max", start: Date.now(), until: Date.now() + 30 * DAY } }));
-$("#testFree").addEventListener("click", () => vpSet({ plan: { tier: "free" } }));
-$("#testReset").addEventListener("click", async () => {
-  await vpSet({ usage: [] });
-  try { await chrome.storage.sync.set({ u: [] }); } catch (e) {}
-  $("#testReset").textContent = "Contador zerado ✔";
+  const r = await chrome.runtime.sendMessage(cancel || (buy && buy.dataset.manage)
+    ? { type: "manageSubscription" } : { type: "openPayment", tier: buy.dataset.buy }).catch(() => null);
+  if (!r || !r.ok) flash($("#planMsg"), "Não foi possível abrir a página de pagamento. Confira sua internet e tente de novo.");
 });
 
 // ---------- Backup ----------

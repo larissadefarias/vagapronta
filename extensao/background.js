@@ -28,8 +28,9 @@ async function syncPlan() {
     if (!plan || plan.tier !== next.tier || plan.start !== next.start || plan.until !== next.until || plan.renew !== next.renew || plan.source !== "extpay") {
       await vpSet({ plan: next });
     }
-  } else if (plan && plan.source === "extpay") {
-    await vpSet({ plan: { tier: "free" } }); // assinatura acabou ou foi cancelada e o mês pago terminou
+  } else if (plan && plan.tier && plan.tier !== "free") {
+    // Sem assinatura ativa no ExtensionPay: volta ao Grátis (assinatura terminou, ou plano antigo de teste).
+    await vpSet({ plan: { tier: "free" } });
   }
   await chrome.storage.local.set({ lastPlanSync: Date.now() });
   return user;

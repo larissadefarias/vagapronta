@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "VagaPronta",
-  "version": "0.9.15",
-  "description": "Preenche candidaturas de emprego em qualquer site de vagas (Gupy, LinkedIn, Indeed e outros), envia o currículo pelo Gmail e organiza seu histórico.",
+  "version": "1.0.0",
+  "description": "Preenche candidaturas em qualquer site de vagas (Gupy, LinkedIn e outros), envia seu currículo pelo Gmail e organiza seu histórico.",
   "permissions": [
     "storage",
     "unlimitedStorage",
