@@ -53,8 +53,10 @@ As permissões pedidas estão em [`extensao/manifest.json`](extensao/manifest.js
 | Plano | Candidaturas | Áreas de vaga | Preço |
 | --- | --- | --- | --- |
 | Grátis | 10 por mês | 1 | R$ 0 |
-| VagaPronta Plus | até 30 em 30 dias | 2 | R$ 14,90, pagamento único |
-| VagaPronta Turbo | até 50 em 30 dias | 3 | R$ 19,90, pagamento único |
+| VagaPronta Plus | até 30 por mês | 2 | R$ 14,90/mês |
+| VagaPronta Turbo | ilimitadas | até 5 | R$ 19,90/mês |
+
+Os planos pagos são assinaturas mensais: cancele quando quiser, em 1 clique, e continue usando até o fim do mês pago.
 
 ## Instalar
 
