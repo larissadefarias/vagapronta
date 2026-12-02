@@ -76,6 +76,12 @@ A VagaPronta estará em breve na **Chrome Web Store**.
 | `geo.js`, `cidades.js` | Distância entre a sua cidade e a da vaga, calculada no computador |
 | `privacy.html` | Política de privacidade |
 
+## Mascote
+
+<img src="docs/img/mascote/duo-falando.png" alt="Duá, o mascote da VagaPronta" width="160" align="right">
+
+O **Duá** é um tamanduá-bandeira com o crachá da VagaPronta. Ele aparece no site e nos vídeos da marca. As poses ficam em [`docs/img/mascote/`](docs/img/mascote/): falando, piscando, surpreso, comemorando, pensando e apontando.
+
 ## Créditos
 
 Lista de municípios com coordenadas: [kelvins/municipios-brasileiros](https://github.com/kelvins/municipios-brasileiros) (licença MIT), com dados do IBGE.
