@@ -136,6 +136,7 @@ async function vpEditorArea(container, areaId, opts = {}) {
       const open = container.querySelector("details.more") && container.querySelector("details.more").open;
       await vpEditorArea(container, areaId, opts);
       if (open) container.querySelector("details.more").open = true;
+      if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) vpOfferResumeData(container, areaId, file);
     } catch (err) { container.querySelector(".err").textContent = err.message; }
   });
   const rm = container.querySelector(".rmresume");
@@ -266,4 +267,42 @@ async function vpEditorCerts(container) {
       vpEditorCerts(container);
     } catch (e) { err.textContent = e.message; }
   });
+}
+
+
+// Depois de subir o currículo em PDF: mostra o que foi encontrado nele e pergunta se pode usar.
+async function vpOfferResumeData(container, areaId, file) {
+  if (typeof vpPdfText !== "function") return;
+  const box = container.querySelector(".resumebox");
+  if (!box) return;
+  const note = document.createElement("div");
+  note.className = "resumefound";
+  note.textContent = "Lendo seu currículo…";
+  box.appendChild(note);
+  try {
+    const lines = await vpPdfText(file.dataUrl);
+    const st = await vpMigrate();
+    const area = (st.areas || []).find((a) => a.id === areaId);
+    const list = vpResumeSuggestions(vpParseResume(lines), st, area);
+    if (!list.length) {
+      note.textContent = lines.length ? "Li seu currículo: os dados principais já estão no seu perfil. 👍" : "Não consegui ler o texto deste PDF (pode ser uma imagem escaneada). Tudo bem: ele continua sendo anexado nas vagas.";
+      return;
+    }
+    const show = (v) => vpEsc(String(v).length > 90 ? String(v).slice(0, 90) + "…" : v);
+    note.innerHTML = `<b>Encontrei estes dados no seu currículo:</b>
+      <ul>${list.map((x, i) => `<li><label><input type="checkbox" data-i="${i}" checked> <span>${vpEsc(x.label)}:</span> ${show(x.key === "dataNascimento" ? vpDateBR(x.value) : x.value)}</label></li>`).join("")}</ul>
+      <p class="hint small">Só preencho o que ainda está vazio no seu perfil. Desmarque o que estiver errado.</p>
+      <button type="button" class="primary small-btn usefound">Usar esses dados</button>
+      <button type="button" class="link skipfound">Agora não</button>`;
+    note.querySelector(".skipfound").addEventListener("click", () => note.remove());
+    note.querySelector(".usefound").addEventListener("click", async () => {
+      const chosen = [...note.querySelectorAll("input[data-i]")].filter((c) => c.checked).map((c) => list[+c.dataset.i]);
+      await vpApplyResumeSuggestions(areaId, chosen);
+      note.innerHTML = `✅ Pronto! Adicionei ${chosen.length} dado(s) ao seu perfil.`;
+      document.dispatchEvent(new CustomEvent("vp-profile-updated"));
+    });
+  } catch (e) {
+    console.error("[VagaPronta] leitura do currículo", e);
+    note.textContent = "Não consegui ler este PDF, mas ele continua sendo anexado nas vagas normalmente.";
+  }
 }

@@ -18,6 +18,9 @@
     <button class="link" id="nudgeClose">Agora não</button>
   </div>
 
+  <div class="follownudge" id="followNudge"></div>
+  <div class="completebox" id="completeBox"></div>
+
   <nav>
     <button class="tab active" data-tab="perfil">Dados pessoais</button>
     <button class="tab" data-tab="areas">Áreas e currículos</button>
@@ -82,6 +85,7 @@
 
   <section id="historico" class="panel">
     <div id="histStats" class="hstats"></div>
+    <div id="followBox" class="followbox"></div>
     <div class="row">
       <p class="hint">Candidaturas registradas automaticamente ou pelo botão “Registrar esta vaga”.</p>
       <button id="exportCsv" class="secondary">Exportar planilha (CSV)</button>
@@ -135,6 +139,8 @@
 
   <script src="common.js"></script>
   <script src="data.js"></script>
+  <script src="lib/pdfjs/pdf.min.js"></script>
+  <script src="resume-parse.js"></script>
   <script src="forms.js"></script>
   <script src="options.js"></script>
 </body>

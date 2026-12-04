@@ -349,10 +349,75 @@ async function renderSites() {
   }));
 }
 
+// ---------- Lembretes de retorno ----------
+async function renderFollowUps() {
+  const st = await vpGet();
+  const list = vpFollowUps(st.history);
+  const nudge = $("#followNudge");
+  nudge.classList.toggle("show", list.length > 0);
+  nudge.innerHTML = list.length ? `📬 ${list.length === 1 ? "1 candidatura está" : list.length + " candidaturas estão"} sem resposta há mais de ${VP_FOLLOW_DAYS} dias. <a data-go="historico">Ver e acompanhar</a>` : "";
+  const a = nudge.querySelector("a"); if (a) a.onclick = () => document.querySelector('.tab[data-tab="historico"]').click();
+  const box = $("#followBox");
+  if (!list.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<h3>📬 Hora de dar um retorno</h3>` + list.slice(0, 6).map((h) => {
+    const dias = Math.floor((Date.now() - h.date) / 864e5);
+    const mail = vpFollowUpEmail(h, st.profile);
+    return `<div class="followitem" data-id="${esc(h.id)}">
+      <span class="ftxt">Faz <b>${dias} dias</b> que você se candidatou a <b>${esc(h.title || "uma vaga")}</b>${h.company ? " (" + esc(h.company) + ")" : ""}. Quer mandar uma mensagem de acompanhamento?</span>
+      ${mail.to ? `<button class="primary" data-act="mail">Escrever e-mail</button>` : `<button class="primary" data-act="copy">Copiar mensagem</button>`}
+      ${h.url ? `<a class="secondary" href="${esc(h.url)}" target="_blank" rel="noopener">Abrir vaga</a>` : ""}
+      <button class="secondary" data-act="snooze">Lembrar em 7 dias</button>
+      <button class="link" data-act="done">Já tive resposta</button>
+    </div>`;
+  }).join("") + (list.length > 6 ? `<p class="hint small">E mais ${list.length - 6}.</p>` : "");
+}
+
+$("#followBox").addEventListener("click", async (e) => {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  const id = e.target.closest(".followitem").dataset.id;
+  const st = await vpGet();
+  const history = st.history;
+  const h = history.find((x) => x.id === id);
+  if (!h) return;
+  if (act === "mail") {
+    const m = vpFollowUpEmail(h, st.profile);
+    window.open(vpGmailUrl(m.to, m.subject, m.body), "_blank");
+    h.followSnooze = Date.now() + VP_FOLLOW_DAYS * 864e5;
+  } else if (act === "copy") {
+    const m = vpFollowUpEmail(h, st.profile);
+    try { await navigator.clipboard.writeText(m.body); e.target.textContent = "Copiado ✓"; } catch (_) {}
+    h.followSnooze = Date.now() + VP_FOLLOW_DAYS * 864e5;
+    await vpSet({ history });
+    return setTimeout(renderFollowUps, 1200);
+  } else if (act === "snooze") h.followSnooze = Date.now() + VP_FOLLOW_DAYS * 864e5;
+  else if (act === "done") h.followDone = true;
+  await vpSet({ history });
+  renderFollowUps();
+});
+
+// ---------- Perfil: quanto está completo ----------
+async function renderComplete() {
+  const st = await vpMigrate();
+  const pct = vpCompleteness(st);
+  const miss = vpMissingItems(st);
+  const box = $("#completeBox");
+  box.classList.toggle("full", pct >= 100);
+  const links = miss.slice(0, 4).map((m) => `<a data-go="${m.tab}">${m.label}</a>`).join(", ");
+  box.innerHTML = `<div class="top"><b>Seu perfil está ${pct}% completo</b>${pct >= 100 ? "<span>🎉 Tudo pronto</span>" : ""}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${miss.length ? `<div class="miss">Para eu preencher mais campos, complete: ${links}${miss.length > 4 ? ` e mais ${miss.length - 4}` : ""}.</div>` : ""}
+    <div class="learn">Quanto mais você se candidata, mais o VagaPronta aprende sobre você! O que não estiver aqui, eu aprendo nas próximas vagas.</div>`;
+  box.querySelectorAll("a[data-go]").forEach((a) => a.addEventListener("click", () => {
+    const t = document.querySelector(`.tab[data-tab="${a.dataset.go}"]`); if (t) t.click();
+  }));
+}
+
 // ---------- Início ----------
 chrome.storage.onChanged.addListener((changes) => {
+  if (changes.profile || changes.areas || changes.common || changes.activeArea) renderComplete();
   if (changes.usage || changes.plan) { renderUsage(); renderAreas(); }
-  if (changes.history) renderHistory();
+  if (changes.history) { renderHistory(); renderFollowUps(); }
   if (changes.disabledSites) renderSites();
   if (changes.areas && !document.activeElement.classList.contains("ans") && !$("#areas").contains(document.activeElement)) renderAnswers();
 });
@@ -360,9 +425,10 @@ chrome.storage.onChanged.addListener((changes) => {
 (async () => {
   await vpMigrate();
   vpEditorPersonal($("#personalBox"));
+  document.addEventListener("vp-profile-updated", () => { vpEditorPersonal($("#personalBox")); renderComplete(); });
   renderAreas();
   vpEditorCommon($("#commonBox"));
   vpEditorCerts($("#certBox"));
-  renderTpl(); renderAnswers(); renderHistory(); renderUsage(); renderBackupInfo(); renderSites();
+  renderTpl(); renderAnswers(); renderHistory(); renderUsage(); renderBackupInfo(); renderSites(); renderComplete(); renderFollowUps();
   if (location.hash) { const t = document.querySelector(`.tab[data-tab="${location.hash.slice(1)}"]`); if (t) t.click(); }
 })();

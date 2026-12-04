@@ -121,3 +121,27 @@ footer.pp a { color: #1d3b8f; }
 
 .loginline { grid-column: 1 / -1; text-align: center; margin-top: 12px; }
 .linkbtn.inline { display: inline; padding: 0; margin: 0; }
+.completebox { background: #fff; border: 1px solid #e3e7f0; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 14px; }
+.completebox .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.completebox .top b { color: #1d3b8f; font-size: 15px; }
+.completebox .bar { height: 8px; background: #e3e7f0; border-radius: 999px; margin: 8px 0; overflow: hidden; }
+.completebox .bar i { display: block; height: 100%; background: #1d3b8f; border-radius: 999px; transition: width .3s; }
+.completebox.full .bar i { background: #30a46c; }
+.completebox .miss { color: #555; font-size: 13px; line-height: 1.6; }
+.completebox .miss a { color: #1d3b8f; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.completebox .learn { color: #8a5a00; font-size: 12.5px; margin-top: 4px; }
+.resumefound { background: #eef6ff; border: 1px solid #b9d4f5; border-radius: 10px; padding: 10px 14px; margin-top: 10px; font-size: 13.5px; }
+.resumefound ul { list-style: none; padding: 0; margin: 6px 0; }
+.resumefound li { margin: 3px 0; }
+.resumefound li span { font-weight: 600; color: #1d3b8f; }
+.resumefound input { width: auto; margin-right: 4px; }
+.follownudge { display: none; background: #eef6ff; border: 1px solid #b9d4f5; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 13.5px; }
+.follownudge.show { display: block; }
+.follownudge a { color: #1d3b8f; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.followbox:empty { display: none; }
+.followbox { background: #fff7e6; border: 1px solid #f5b84a; border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+.followbox h3 { margin: 0 0 8px; font-size: 15px; color: #8a5a00; }
+.followitem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #f3dfb5; font-size: 13.5px; }
+.followitem:first-of-type { border-top: 0; }
+.followitem .ftxt { flex: 1 1 260px; }
+.followitem button { padding: 5px 10px; font-size: 12.5px; }

@@ -271,6 +271,27 @@ function vpCompleteness(state) {
   return Math.round(score * 100);
 }
 
+// O que falta no perfil, na ordem de importância, com a aba onde se resolve.
+function vpMissingItems(state) {
+  const area = vpActiveArea(state) || {};
+  const p = state.profile || {};
+  const f = area.fields || {};
+  const out = [];
+  if (!p.nomeCompleto) out.push({ label: "nome completo", tab: "perfil" });
+  if (!area.resume) out.push({ label: "currículo", tab: "areas" });
+  if (!p.email) out.push({ label: "e-mail", tab: "perfil" });
+  if (!p.telefone) out.push({ label: "telefone", tab: "perfil" });
+  if (!(p.cidade || p.estado)) out.push({ label: "cidade", tab: "perfil" });
+  if (!p.dataNascimento) out.push({ label: "data de nascimento", tab: "perfil" });
+  if (!(area.name && area.name !== "Minha área")) out.push({ label: "nome da área (ex.: Enfermagem)", tab: "areas" });
+  if (area.anosExp === "" || area.anosExp == null) out.push({ label: "anos de experiência", tab: "areas" });
+  if (!f.pretensao) out.push({ label: "pretensão salarial", tab: "areas" });
+  if (!f.escolaridade) out.push({ label: "escolaridade", tab: "areas" });
+  const answered = VP_COMMON.filter((c) => !c.hidden).filter((c) => (c.area ? area.common && area.common[c.id] : state.common && state.common[c.id])).length;
+  if (answered < 12) out.push({ label: `perguntas frequentes (${answered} de 12)`, tab: "perguntas" });
+  return out;
+}
+
 // ---------- Backup ----------
 // O contador de uso e o plano NÃO entram no backup: importar ou apagar não devolve candidaturas.
 const VP_BACKUP_KEYS = ["profile", "areas", "activeArea", "certificates", "common", "history", "emailTemplate", "onboarded"];

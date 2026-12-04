@@ -12,9 +12,14 @@
     const { disabledSites = [] } = await chrome.storage.local.get({ disabledSites: [] });
     if (disabledSites.includes(DOMAIN)) return; // a pessoa desativou a VagaPronta neste site
   } catch (e) { return; }
+  if (vpIsNeverSite(location.hostname)) return; // redes sociais, e-mail, lojas etc.: nunca é candidatura
 
   // Página de candidatura? Palavras de vaga/currículo + um formulário (ou campo de anexo).
   function looksLikeJobPage() {
+    if (vpIsNeverSite(location.hostname)) return false;
+    // No LinkedIn, só nas páginas de vagas (não no feed, perfil ou mensagens).
+    if (/(^|\.)linkedin\.com$/.test(location.hostname)) return /^\/jobs/.test(location.pathname) ||
+      !!document.querySelector(".jobs-easy-apply-modal, [data-test-modal-id='easy-apply-modal']");
     if (vpIsKnownJobSite(location.hostname)) return true;
     const text = vpNorm((document.title || "") + " " + ((document.body && document.body.innerText) || "").slice(0, 8000));
     const strong = /(vaga|candidat|curriculo|processo seletivo|banco de talentos)/.test(text);
@@ -24,11 +29,14 @@
     const fields = [...document.querySelectorAll("input, textarea, select")].filter((el) =>
       !["hidden", "submit", "button", "reset", "image", "password", "search", "checkbox"].includes((el.type || "").toLowerCase()) &&
       el.getClientRects().length > 0);
-    if (document.querySelector("input[type=file]")) return true;
+    // Campo de anexo só conta se a página fala de vaga/currículo (evita telas de upload de vídeo e foto).
+    if (document.querySelector("input[type=file]") && (strong || /(resume|curriculum|\bcv\b)/.test(text))) return true;
     // Vaga sem formulário que pede o currículo por e-mail ("envie seu currículo para rh@...").
     if (strong && /(curriculo|cv)/.test(text) && /(envi|mand|encaminh)/.test(text) &&
         vpFindEmails(((document.body && document.body.innerText) || "").slice(0, 20000)).length) return true;
-    return strong ? fields.length >= 1 : fields.length >= 2;
+    if (strong) return fields.length >= 1;
+    // Só palavras fracas ("apply", "job"…): exige cara de formulário de contato (e-mail ou telefone).
+    return fields.length >= 3 && !!document.querySelector("input[type=email], input[type=tel], input[name*=mail i], input[name*=phone i], input[name*=telefone i], input[name*=celular i]");
   }
 
   // Candidatura em andamento neste site (a pessoa usou o Preencher): acorda também nas telas finais,
@@ -827,12 +835,15 @@
       .complete .bar { height: 5px; background: #e3e7f0; border-radius: 999px; margin-top: 4px; overflow: hidden; }
       .complete .bar i { display: block; height: 100%; background: #1d3b8f; border-radius: 999px; }
       .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; }
+      .dup { display: none; background: #fff4e0; border: 1px solid #f5b84a; color: #6b4a00; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; margin-bottom: 8px; }
+      .dup.show { display: block; }
     </style>
     <div class="wrap">
       <div class="card">
         <h2>VagaPronta <button class="x" title="Fechar">×</button></h2>
         <div class="usage"><div class="ring-lg"></div><div><div class="u1"></div><div class="u2"></div></div></div>
         <div class="complete"></div>
+        <div class="dup"></div>
         <div class="upsell"></div>
         <label class="areasel">Candidatando-se como
           <select class="area"></select></label>
@@ -978,7 +989,10 @@
         status.textContent = `${r.filled} campo(s) preenchido(s). ${r.pending} para você responder. Confira tudo antes de enviar. Preencher não gasta nada: a candidatura só conta quando você enviar.`;
         // Fecha o painel para não cobrir o formulário e mostra o resumo num balão.
         wrap.classList.remove("open");
-        showToast((r.area ? `[${r.area}] ` : "") + `✔ ${r.filled} preenchido(s)` + (r.pending ? ` · ${r.pending} em laranja para você responder (fica salvo para a próxima)` : "") + ". Confira e clique em Enviar. Só conta quando você enviar.");
+        // Nas primeiras 5 candidaturas, explica que é normal sobrar campo em laranja no começo.
+        const novato = r.pending > 0 && (st.history || []).length < 5;
+        if (novato) showToast((r.area ? `[${r.area}] ` : "") + `✔ ${r.filled} preenchido(s). Ainda estou aprendendo sobre você 🐜 Responda os ${r.pending} campo(s) em laranja que da próxima vez eu preencho. Confira e clique em Enviar.`);
+        else showToast((r.area ? `[${r.area}] ` : "") + `✔ ${r.filled} preenchido(s)` + (r.pending ? ` · ${r.pending} em laranja para você responder (fica salvo para a próxima)` : "") + ". Confira e clique em Enviar. Só conta quando você enviar.");
       } else if (a === "record") {
         const u = await vpUsage();
         if (u.remaining <= 0) { status.textContent = ""; showUpsell(u); return; }
@@ -999,10 +1013,44 @@
     }
   }));
 
+  // ---------- Candidatura repetida ----------
+  function normUrl(u) {
+    try { const x = new URL(u); return (x.hostname.replace(/^www\./, "") + x.pathname).replace(/\/+$/, "").toLowerCase(); } catch (e) { return ""; }
+  }
+  // Procura no histórico uma candidatura já enviada para esta mesma vaga.
+  async function previousApplication() {
+    const { history = [] } = await chrome.storage.local.get({ history: [] });
+    const d = vpBaseDomain(location.hostname), num = jobNum(), url = normUrl(location.href);
+    const info = jobInfo(), t = vpNorm(info.title), co = vpNorm(info.company);
+    return history.find((h) => h.status && h.status !== "Iniciada" && (
+      (num && h.key === "app:" + d + ":" + num) ||
+      (url && h.url && normUrl(h.url) === url && url.split("/").length > 2) ||
+      // Mesmo título e mesma empresa no mesmo site (empresa precisa ser conhecida dos dois lados).
+      (t.length > 8 && co && h.company && vpNorm(h.title) === t && vpNorm(h.company) === co &&
+        (h.site || "") === location.hostname.replace(/^www\./, ""))
+    )) || null;
+  }
+  let dupShownFor = "";
+  async function checkDuplicate() {
+    const box = root.querySelector(".dup");
+    const h = await previousApplication();
+    if (!h) { box.classList.remove("show"); return null; }
+    const when = new Date(h.date || Date.now()).toLocaleDateString("pt-BR");
+    box.textContent = `⚠️ Você já se candidatou a esta vaga em ${when} (${h.status}). Não precisa enviar de novo.`;
+    box.classList.add("show");
+    if (dupShownFor !== location.href) { dupShownFor = location.href; showToast(`⚠️ Você já se candidatou a esta vaga em ${when}.`); }
+    return h;
+  }
+
   document.documentElement.appendChild(host);
   renderUsage();
+  checkDuplicate();
+  // Sites que trocam de vaga sem recarregar a página (LinkedIn, Gupy…): confere de novo ao mudar o endereço.
+  let dupHref = location.href;
+  setInterval(() => { if (location.href !== dupHref) { dupHref = location.href; checkDuplicate(); } }, 1500);
+  chrome.storage.onChanged.addListener((c) => { if (c.history) checkDuplicate(); });
   chrome.storage.onChanged.addListener((c) => { if (c.usage || c.plan) renderUsage(); if (c.areas || c.plan || c.activeArea) renderAreas(); });
 
   // Exposto só para testes automatizados.
-  window.__vpTest = { checkSuccess, fillPage, learnPage, learnElements, recordApplication, getPending, submitPending, openPending, getLabel, renderEmails, renderUsage, renderAreas, root };
+  window.__vpTest = { checkDuplicate, previousApplication, checkSuccess, fillPage, learnPage, learnElements, recordApplication, getPending, submitPending, openPending, getLabel, renderEmails, renderUsage, renderAreas, root };
 })();

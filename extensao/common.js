@@ -68,22 +68,63 @@ function vpTokens(s) {
   return new Set(vpNorm(s).split(" ").filter((w) => w.length > 2 && !VP_STOP.has(w)));
 }
 
+// ---------- Perguntas parecidas ----------
+// Expressões que querem dizer a mesma coisa viram uma palavra só antes de comparar.
+const VP_SYN_PHRASES = [
+  [/\b(carteira (nacional )?de (habilitacao|motorista)|habilitacao)\b/g, "cnh"],
+  [/\b(pretensao salarial|expectativa salarial|faixa salarial|remuneracao|salario pretendido|salario)\b/g, "salario"],
+  [/\b(ja trabalhou|trabalhou anteriormente|experiencia previa|experiencias anteriores|vivencia|atuacao|atuou)\b/g, "experiencia"],
+  [/\b(por que|porque|por qual motivo|qual o motivo|o que te motivou|o que te levou|o que te atraiu|o que chamou sua atencao)\b/g, "motivo"],
+  [/\b(nossa empresa|esta empresa|essa empresa|a empresa|companhia|organizacao|instituicao)\b/g, "empresa"],
+  [/\b(esta vaga|essa vaga|a vaga|esta oportunidade|essa oportunidade|a oportunidade|este cargo|esse cargo|a posicao)\b/g, "vaga"],
+  [/\b(familiaridade|dominio|nocao|nocoes|conhece|conhecimentos?)\b/g, "conhecimento"],
+  [/\b(disponivel|disponibilidade)\b/g, "disponibilidade"],
+  [/\b(faculdade|graduacao|ensino superior|curso superior)\b/g, "graduacao"],
+  [/\b(pcd|pessoa com deficiencia|portador de deficiencia|necessidades especiais)\b/g, "deficiencia"],
+  [/\b(como|onde) (voce )?(soube|ficou sabendo|conheceu|encontrou|viu)\b/g, "origemvaga"],
+  [/\b(indicacao|indicado|indicada|referencia interna)\b/g, "indicacao"],
+  [/\b(trabalhar|atuar|se candidatar|candidatar se|fazer parte)\b/g, "trabalho"],
+];
+// Palavras que não mudam o sentido da pergunta.
+const VP_STOP_EXTRA = new Set(["ja", "sobre", "algum", "alguma", "alguns", "algumas", "nos", "pelo", "pela", "seja", "pode", "poderia", "favor", "informe", "indique", "conte", "voces", "aqui", "sim", "nao", "caso", "atualmente", "hoje", "ser", "foi", "seria", "teria", "tera", "possuir", "esse", "essa", "isso", "aos", "pelas", "pelos", "quanto", "quanta", "quer", "deseja", "gostaria", "nossa", "nosso", "desta", "deste", "dessa", "desse", "nesta", "neste", "nessa", "nesse"]);
+// Palavras-chave fortes: sozinhas já bastam para reconhecer a pergunta.
+const VP_STRONG_KEYS = new Set(["cnh", "salari", "defici", "origem", "indica"]);
+
+// Reduz a palavra ao "radical" (trabalho/trabalhar → trabal; experiências → experi).
+function vpStem(w) {
+  w = w.replace(/(mente|coes|cao|oes|ais|eis|s)$/, "");
+  return w.length > 6 ? w.slice(0, 6) : w;
+}
+
+function vpQuestionKey(s) {
+  let n = " " + vpNorm(s) + " ";
+  for (const [re, to] of VP_SYN_PHRASES) n = n.replace(re, " " + to + " ");
+  return new Set(n.split(" ").filter((w) => w.length > 2 && !VP_STOP.has(w) && !VP_STOP_EXTRA.has(w)).map(vpStem));
+}
+
 // Procura no banco de respostas uma pergunta igual ou muito parecida.
 function vpFindAnswer(answers, label) {
   const n = vpNorm(label);
   if (!n || !answers || !answers.length) return null;
   const exact = answers.find((a) => a.q === n);
   if (exact) return { ...exact, exact: true };
-  const t = vpTokens(n);
+  const t = vpQuestionKey(n);
+  if (t.size === 1) {
+    const [only] = t;
+    if (!VP_STRONG_KEYS.has(only)) return null;
+    const hit = answers.find((a) => { const u = vpQuestionKey(a.q); return u.size === 1 && u.has(only); });
+    return hit ? { ...hit, exact: false, score: 1 } : null;
+  }
   if (t.size < 2) return null;
   let best = null, score = 0;
   for (const a of answers) {
-    const u = vpTokens(a.q);
+    const u = vpQuestionKey(a.q);
+    if (u.size < 2) continue;
     const inter = [...t].filter((x) => u.has(x)).length;
     const j = inter / (t.size + u.size - inter);
     if (j > score) { score = j; best = a; }
   }
-  return score >= 0.6 ? { ...best, exact: false } : null;
+  return score >= 0.6 ? { ...best, exact: false, score } : null;
 }
 
 // Valores do perfil + da área escolhida, incluindo os derivados (primeiro nome e sobrenome).
@@ -183,6 +224,25 @@ async function vpUpsertHistory(entry) {
   if (i >= 0) list[i] = { ...list[i], ...entry, title: list[i].title || entry.title };
   else list.unshift({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 6), date: Date.now(), ...entry });
   await vpSet({ history: list });
+}
+
+// ---------- Lembretes de retorno ----------
+// Candidaturas enviadas há 7 dias ou mais, ainda sem resposta (status "Enviada" ou "Em análise").
+const VP_FOLLOW_DAYS = 7;
+function vpFollowUps(history, now = Date.now()) {
+  return (history || []).filter((h) => ["Enviada", "Em análise"].includes(h.status) && !h.followDone &&
+    now - (h.date || now) >= VP_FOLLOW_DAYS * 864e5 && (!h.followSnooze || now >= h.followSnooze))
+    .sort((a, b) => a.date - b.date);
+}
+function vpFollowUpEmail(h, profile) {
+  const nome = (profile && profile.nomeCompleto) || "";
+  const vaga = h.title && h.title !== "Envio por e-mail" ? `à vaga de ${h.title}` : "à vaga anunciada";
+  const quando = new Date(h.date).toLocaleDateString("pt-BR");
+  return {
+    to: String(h.site || "").startsWith("E-mail: ") ? h.site.slice(8).trim() : "",
+    subject: `Acompanhamento da candidatura – ${h.title && h.title !== "Envio por e-mail" ? h.title : "vaga"}${nome ? " – " + nome : ""}`,
+    body: `Olá, tudo bem?\n\nNo dia ${quando} me candidatei ${vaga}${h.company ? " (" + h.company + ")" : ""} e gostaria de saber se há novidades sobre o processo seletivo.\n\nContinuo com interesse na oportunidade e fico à disposição para uma conversa.\n\nAtenciosamente,\n${nome}${profile && profile.telefone ? "\n" + profile.telefone : ""}`
+  };
 }
 
 // ---------- Planos e contagem de uso ----------
@@ -327,6 +387,22 @@ function vpBaseDomain(hostname) {
 
 // Sites de vagas conhecidos: o botão aparece sempre. Nos demais, só em páginas que parecem candidatura.
 const VP_KNOWN_JOB_SITES = ["gupy.io", "vagas.com.br", "linkedin.com", "catho.com.br", "infojobs.com.br", "indeed.com", "solides.com.br", "jobbol.com.br"];
+
+// Sites que nunca são candidatura (redes sociais, vídeo, e-mail, lojas, bancos, ferramentas):
+// o botão não aparece, mesmo que a página tenha formulário e fale de "vaga".
+const VP_NEVER_SITES = [
+  "instagram.com", "facebook.com", "tiktok.com", "twitter.com", "x.com", "threads.net", "threads.com", "youtube.com",
+  "whatsapp.com", "telegram.org", "discord.com", "reddit.com", "pinterest.com", "kwai.com", "twitch.tv", "tabnews.com.br",
+  "outlook.live.com", "outlook.office.com", "mail.yahoo.com", "github.com", "gitlab.com", "stackoverflow.com",
+  "chatgpt.com", "openai.com", "claude.ai", "gemini.google.com", "notion.so", "figma.com", "canva.com", "vidiq.com",
+  "amazon.com.br", "amazon.com", "mercadolivre.com.br", "shopee.com.br", "magazineluiza.com.br", "americanas.com.br",
+  "netflix.com", "spotify.com", "nubank.com.br", "itau.com.br", "bb.com.br", "caixa.gov.br", "bradesco.com.br", "santander.com.br",
+  "accounts.google.com", "drive.google.com", "calendar.google.com", "meet.google.com", "web.whatsapp.com"
+];
+function vpIsNeverSite(hostname) {
+  const h = String(hostname || "").replace(/^www\./, "");
+  return VP_NEVER_SITES.some((b) => h === b || h.endsWith("." + b));
+}
 
 function vpIsKnownJobSite(hostname) {
   const h = String(hostname || "");
