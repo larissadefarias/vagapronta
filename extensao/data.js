@@ -198,6 +198,12 @@ function vpAnswerVariants(a) {
   if (n === "fluente") return ["fluente", "fluent", "nativo", "native"];
   if (n === "feminino") return ["feminino", "female", "mulher", "f"];
   if (n === "masculino") return ["masculino", "male", "homem", "m"];
+  // Escolaridade: cada site chama de um jeito.
+  if (n === "ensino medio completo") return ["ensino medio completo", "medio completo", "ensino medio", "2o grau completo", "segundo grau completo", "high school"];
+  if (n === "tecnico completo") return ["tecnico completo", "ensino tecnico", "ensino tecnico completo", "curso tecnico", "tecnico", "nivel tecnico", "medio tecnico", "ensino medio tecnico"];
+  if (n === "superior cursando") return ["superior cursando", "superior incompleto", "ensino superior incompleto", "superior em andamento", "graduacao em andamento", "graduacao cursando", "cursando superior", "ensino superior cursando"];
+  if (n === "superior completo") return ["superior completo", "ensino superior completo", "graduacao completa", "graduado", "bacharelado", "bachelor s degree"];
+  if (n === "pos graduacao") return ["pos graduacao", "pos graduacao completa", "especializacao", "mba", "pos graduado"];
   // "Solteiro(a)" combina com "Solteiro", "Solteira" e "Solteiro(a)"; "Brasileira" com "Brasileiro(a)".
   const base = n.replace(/ a$/, "");
   const out = [n];

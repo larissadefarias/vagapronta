@@ -23,8 +23,8 @@ async function show(n) {
 
   const st = await vpMigrate();
   areaId = (vpActiveArea(st) || st.areas[0]).id;
-  if (n === 1) await vpEditorPersonal($("#obPersonal"), { light: true });
-  if (n === 2) await vpEditorArea($("#obArea"), areaId, { light: true });
+  if (n === 1) await vpEditorArea($("#obArea"), areaId, { light: true, autoApplyResume: true });
+  if (n === 2) await vpEditorPersonal($("#obPersonal"), { light: true });
   if (n === 3) await vpEditorQuick($("#obQuick"), areaId);
   if (n === 4) await vpEditorCerts($("#obCerts"));
   if (n === LAST) await renderDone();

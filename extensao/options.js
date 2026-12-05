@@ -250,6 +250,7 @@ async function renderUsage() {
     <div class="plan ${k === u.tier ? "current" : ""} ${k === "max" ? "hot" : ""}" data-plan="${k}">
       ${k === "max" ? '<span class="tag">Ilimitado</span>' : ""}
       <h4>${esc(p.name)}</h4>
+      ${p.launch ? '<span class="launch">🚀 Preço de lançamento</span>' : ""}
       <div class="price">${p.price ? esc(p.price) + " <small>/ mês</small>" : "R$ 0"}</div>
       <ul>${perks[k].map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       ${k === "free" ? (k === u.tier ? '<button class="secondary" disabled>Seu plano atual</button>' : "")
@@ -432,3 +433,9 @@ chrome.storage.onChanged.addListener((changes) => {
   renderTpl(); renderAnswers(); renderHistory(); renderUsage(); renderBackupInfo(); renderSites(); renderComplete(); renderFollowUps();
   if (location.hash) { const t = document.querySelector(`.tab[data-tab="${location.hash.slice(1)}"]`); if (t) t.click(); }
 })();
+
+// Relatar problema (abre o Gmail com e-mail pronto para o suporte)
+for (const id of ["reportProblem", "reportLink"]) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("click", (e) => { e.preventDefault(); chrome.tabs.create({ url: vpReportUrl("") }); });
+}

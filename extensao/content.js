@@ -544,15 +544,21 @@
     for (const el of elements) {
       if (!el.isConnected || el.type === "file" || el.type === "password") continue;
       if (el.type === "checkbox" && !isChoiceBox(el)) continue; // "li e aceito" etc.
-      // Caixa de texto grande: só guarda resposta curta, de uma linha (ex.: RG, nome da mãe).
-      // Textos longos, como carta de apresentação, não são guardados.
-      if (el.tagName === "TEXTAREA" && (/\n/.test(el.value.trim()) || el.value.trim().length > 150)) continue;
+      // Caixa de texto grande com texto longo: só é guardado quando é o texto de apresentação
+      // ("fale sobre você", "conte sobre sua experiência"…), que serve para qualquer vaga.
+      // Respostas longas específicas de uma vaga (ex.: "por que esta empresa?") não são guardadas.
+      const longText = el.tagName === "TEXTAREA" && (/\n/.test(el.value.trim()) || el.value.trim().length > 150);
       if (el.form && el.form.querySelector("input[type=password]")) continue; // tela de login
       const key = isChoice(el) ? groupKey(el) : el;
       if (seen.has(key)) continue;
       seen.add(key);
       const qa = fieldQA(el);
       if (!qa || !qa.label) continue;
+      if (longText) {
+        const pf = vpMatchProfile(qa.label);
+        if (pf && pf.key === "apresentacao" && !a.fields.apresentacao) { a.fields.apresentacao = el.value.trim().slice(0, 3000); learned++; }
+        continue;
+      }
       const value = cleanText(qa.value);
       const q = vpNorm(qa.label);
       if (!value || value.length > 300 || q.length < 3) continue;
@@ -817,6 +823,7 @@
       .x { background: none; border: 0; font-size: 16px; cursor: pointer; color: #666; }
       .status { margin-top: 8px; color: #444; min-height: 18px; line-height: 1.35; }
       .legend { font-size: 11px; color: #777; margin-top: 6px; }
+      .report { display: block; margin: 8px auto 0; background: none; border: 0; padding: 2px 4px; color: #1d3b8f; font-size: 11px; text-decoration: underline; cursor: pointer; }
       .emails .lbl { font-size: 12px; color: #555; margin: 8px 0 2px; }
       .emails button { display: block; width: 100%; margin: 4px 0; padding: 7px; border-radius: 8px; border: 1px solid #30a46c;
         background: #eefaf3; color: #1b6b45; font: 600 12px system-ui; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; }
@@ -858,6 +865,7 @@
         <div class="legend"><span class="dot" style="background:#30a46c"></span>preenchido
           &nbsp;<span class="dot" style="background:#f5a524"></span>você responde<br>
           O que você responde nos sites é salvo sozinho para as próximas vagas.</div>
+        <button class="report" data-a="report">Algo deu errado? Relatar problema</button>
       </div>
       <div class="toast"></div>
       <button class="pill"><span class="ring-sm"></span><span>VagaPronta</span></button>
@@ -1002,6 +1010,8 @@
         chrome.runtime.sendMessage({ type: "openOptions", tab: "planos" });
       } else if (a === "options") {
         chrome.runtime.sendMessage({ type: "openOptions" });
+      } else if (a === "report") {
+        chrome.runtime.sendMessage({ type: "reportProblem", site: location.href });
       }
     } catch (e) {
       console.error("[VagaPronta]", e);

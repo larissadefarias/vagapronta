@@ -33,7 +33,7 @@ const PROFILE_FIELDS = [
   { key: "escolaridade", scope: "area", label: "Escolaridade", options: ["Ensino médio completo", "Técnico completo", "Superior cursando", "Superior completo", "Pós-graduação"], kw: ["escolaridade", "grau de instrucao", "nivel de escolaridade", "nivel de formacao", "education level", "highest degree"] },
   { key: "pretensao", scope: "area", label: "Pretensão salarial", kw: ["pretensao salarial", "pretensao", "salario pretendido", "expectativa salarial", "salary expectation", "desired salary", "expected salary"] },
   { key: "disponibilidade", scope: "area", label: "Disponibilidade para início", kw: ["disponibilidade para inicio", "inicio imediato", "quando pode comecar", "availability", "start date", "data de inicio"] },
-  { key: "apresentacao", scope: "area", label: "Texto de apresentação (sobre você)", kw: ["apresente se", "fale sobre voce", "sobre voce", "resumo profissional", "carta de apresentacao", "cover letter", "resumo", "descreva brevemente suas habilidades", "fale um pouco sobre voce", "about you", "tell us about yourself"], type: "textarea" }
+  { key: "apresentacao", scope: "area", label: "Texto de apresentação (sobre você)", kw: ["apresente se", "fale sobre voce", "sobre voce", "resumo profissional", "carta de apresentacao", "cover letter", "resumo", "descreva brevemente suas habilidades", "fale um pouco sobre voce", "conte um pouco sobre sua experiencia", "fale sobre sua experiencia", "descreva sua experiencia", "resumo da sua experiencia", "about you", "tell us about yourself"], type: "textarea" }
 ];
 
 const VP_STOP = new Set(["de", "da", "do", "das", "dos", "que", "voce", "sua", "seu", "suas", "seus", "com", "para", "por", "uma", "um", "the", "you", "your", "and", "qual", "quais", "tem", "possui", "nos", "nas", "are", "for", "this", "esta", "este", "como", "mais"]);
@@ -216,6 +216,35 @@ function vpGmailUrl(to, subject, body) {
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to)}&su=${enc(subject)}&body=${enc(body)}`;
 }
 
+// "Relatar problema": abre o Gmail com um e-mail pronto para o suporte.
+// Só manda versão, navegador e o endereço do site (sem dados do perfil).
+const VP_SUPPORT_EMAIL = "contato.vagapronta@gmail.com";
+function vpReportUrl(site) {
+  let version = "";
+  try { version = chrome.runtime.getManifest().version; } catch (e) {}
+  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  const nav = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : "outro";
+  let where = "";
+  try { if (site) { const u = new URL(site); where = u.hostname + u.pathname; } } catch (e) {}
+  const body = [
+    "Olá! Encontrei um problema na VagaPronta.",
+    "",
+    "O que aconteceu:",
+    "",
+    "",
+    "O que eu esperava que acontecesse:",
+    "",
+    "",
+    "(Se puder, anexe um print da tela. Não precisa mandar seus dados pessoais.)",
+    "",
+    "---",
+    "Versão da extensão: " + (version || "?"),
+    "Navegador: " + nav,
+    where ? "Site: " + where : "Site: (onde aconteceu)",
+  ].join("\n");
+  return vpGmailUrl(VP_SUPPORT_EMAIL, "Problema na VagaPronta" + (version ? " (v" + version + ")" : ""), body);
+}
+
 // Histórico compartilhado
 async function vpUpsertHistory(entry) {
   const { history } = await vpGet();
@@ -249,8 +278,8 @@ function vpFollowUpEmail(h, profile) {
 // Nomes e preços provisórios: troque aqui quando decidir.
 const VP_PLANS = {
   free:  { name: "Grátis", limit: 10, areas: 1, price: null, days: null, desc: "10 candidaturas por mês" },
-  turbo: { name: "VagaPronta Plus", limit: 30, areas: 2, price: "R$ 14,90", days: 30, desc: "Até 30 candidaturas em 30 dias" },
-  max:   { name: "VagaPronta Turbo", limit: Infinity, unlimited: true, areas: 5, price: "R$ 19,90", days: 30, desc: "Candidaturas ilimitadas em 30 dias" }
+  turbo: { name: "VagaPronta Plus", limit: 30, areas: 2, price: "R$ 9,90", launch: true, days: 30, desc: "Até 30 candidaturas em 30 dias" },
+  max:   { name: "VagaPronta Turbo", limit: Infinity, unlimited: true, areas: 5, price: "R$ 16,90", launch: true, days: 30, desc: "Candidaturas ilimitadas em 30 dias" }
 };
 const DAY = 24 * 60 * 60 * 1000;
 

@@ -112,6 +112,7 @@ async function vpEditorArea(container, areaId, opts = {}) {
       <p class="hint small">${area.resume ? "✅ Arquivo atual: " + vpEsc(area.resume.name) : "PDF ou Word. É ele que será anexado nas vagas."}</p>
       <input type="file" class="resume" accept=".pdf,.doc,.docx">
       ${area.resume ? '<button type="button" class="secondary rmresume">Remover</button>' : ""}
+      ${area.resume && /\.pdf$/i.test(area.resume.name || "") ? '<button type="button" class="secondary readresume">Buscar dados no currículo</button>' : ""}
       <span class="err"></span>
     </div>`;
   container.innerHTML = opts.light
@@ -136,8 +137,13 @@ async function vpEditorArea(container, areaId, opts = {}) {
       const open = container.querySelector("details.more") && container.querySelector("details.more").open;
       await vpEditorArea(container, areaId, opts);
       if (open) container.querySelector("details.more").open = true;
-      if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) vpOfferResumeData(container, areaId, file);
+      if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) vpOfferResumeData(container, areaId, file, opts);
     } catch (err) { container.querySelector(".err").textContent = err.message; }
+  });
+  const rd = container.querySelector(".readresume");
+  if (rd) rd.addEventListener("click", () => {
+    container.querySelector(".resumefound")?.remove();
+    vpOfferResumeData(container, areaId, area.resume, opts);
   });
   const rm = container.querySelector(".rmresume");
   if (rm) rm.addEventListener("click", async () => {
@@ -271,7 +277,7 @@ async function vpEditorCerts(container) {
 
 
 // Depois de subir o currículo em PDF: mostra o que foi encontrado nele e pergunta se pode usar.
-async function vpOfferResumeData(container, areaId, file) {
+async function vpOfferResumeData(container, areaId, file, opts = {}) {
   if (typeof vpPdfText !== "function") return;
   const box = container.querySelector(".resumebox");
   if (!box) return;
@@ -288,6 +294,13 @@ async function vpOfferResumeData(container, areaId, file) {
       note.textContent = lines.length ? "Li seu currículo: os dados principais já estão no seu perfil. 👍" : "Não consegui ler o texto deste PDF (pode ser uma imagem escaneada). Tudo bem: ele continua sendo anexado nas vagas.";
       return;
     }
+    // No primeiro acesso (onboarding), já preenche sozinho: a pessoa confere no passo seguinte.
+    if (opts.autoApplyResume) {
+      await vpApplyResumeSuggestions(areaId, list);
+      await vpRerenderWithNote(container, areaId, opts, `✅ <b>Li seu currículo e já preenchi ${list.length} dado(s):</b> ${list.map((x) => vpEsc(x.label)).join(", ")}.<br><span class="hint small">Você confere tudo no próximo passo.</span>`);
+      document.dispatchEvent(new CustomEvent("vp-profile-updated"));
+      return;
+    }
     const show = (v) => vpEsc(String(v).length > 90 ? String(v).slice(0, 90) + "…" : v);
     note.innerHTML = `<b>Encontrei estes dados no seu currículo:</b>
       <ul>${list.map((x, i) => `<li><label><input type="checkbox" data-i="${i}" checked> <span>${vpEsc(x.label)}:</span> ${show(x.key === "dataNascimento" ? vpDateBR(x.value) : x.value)}</label></li>`).join("")}</ul>
@@ -298,11 +311,24 @@ async function vpOfferResumeData(container, areaId, file) {
     note.querySelector(".usefound").addEventListener("click", async () => {
       const chosen = [...note.querySelectorAll("input[data-i]")].filter((c) => c.checked).map((c) => list[+c.dataset.i]);
       await vpApplyResumeSuggestions(areaId, chosen);
-      note.innerHTML = `✅ Pronto! Adicionei ${chosen.length} dado(s) ao seu perfil.`;
+      await vpRerenderWithNote(container, areaId, opts, `✅ Pronto! Adicionei ${chosen.length} dado(s) ao seu perfil.`);
       document.dispatchEvent(new CustomEvent("vp-profile-updated"));
     });
   } catch (e) {
     console.error("[VagaPronta] leitura do currículo", e);
     note.textContent = "Não consegui ler este PDF, mas ele continua sendo anexado nas vagas normalmente.";
   }
+}
+
+// Redesenha a área (para os campos novos aparecerem preenchidos) e mantém o aviso.
+async function vpRerenderWithNote(container, areaId, opts, html) {
+  const open = !!container.querySelector("details.more[open]");
+  await vpEditorArea(container, areaId, opts);
+  if (open || true) { const d = container.querySelector("details.more"); if (d) d.open = true; }
+  const box = container.querySelector(".resumebox");
+  if (!box) return;
+  const note = document.createElement("div");
+  note.className = "resumefound";
+  note.innerHTML = html;
+  box.appendChild(note);
 }

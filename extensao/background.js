@@ -118,6 +118,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg) return;
   if (msg.type === "openOptions") openOptions(msg.tab);
+  if (msg.type === "reportProblem") chrome.tabs.create({ url: vpReportUrl(msg.site || (_sender.tab && _sender.tab.url)) });
   if (msg.type === "syncPlan") { syncPlan().then(() => sendResponse({ ok: true })); return true; }
   if (msg.type === "syncPlanMaybe") {
     // no máximo a cada 6 horas (painel aberto nos sites)

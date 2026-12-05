@@ -145,3 +145,9 @@ footer.pp a { color: #1d3b8f; }
 .followitem:first-of-type { border-top: 0; }
 .followitem .ftxt { flex: 1 1 260px; }
 .followitem button { padding: 5px 10px; font-size: 12.5px; }
+.plan .launch { display: inline-block; background: #fff1e0; color: #b35400; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+
+.reportbox { margin-top: 22px; background: #f5f7fc; border: 1px solid #e3e7f0; border-radius: 12px; padding: 14px 16px; font-size: 14px; color: #444; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.reportbox b { color: #1d3b8f; }
+.reportbtn { margin-left: auto; background: #fff; color: #1d3b8f; border: 2px solid #1d3b8f; border-radius: 8px; padding: 7px 14px; font-weight: 700; cursor: pointer; }
+.reportbtn:hover { background: #1d3b8f; color: #fff; }
